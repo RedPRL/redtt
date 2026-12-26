@@ -350,32 +350,32 @@ data_decl:
 
 mltoplevel:
   | META; LTR; LET; a = ATOM; EQUALS; cmd = mlcmd; RTR; rest = mltoplevel
-    { {rest with con = ML.MlBind (cmd, `User a, rest.con)} }
+    { ML.{rest with con = ML.MlBind (cmd, `User a, rest.ML.con)} }
 
   | META; LTR; c = mlcmd; RTR; rest = mltoplevel
-    { {rest with con = ML.MlBind (c, `Gen (Name.fresh ()), rest.con)} }
+    { ML.{rest with con = ML.MlBind (c, `Gen (Name.fresh ()), rest.ML.con)} }
 
   | modifiers = def_modifiers; DEF; a = ATOM; sch = escheme; EQUALS; tm = located(econ); rest = mltoplevel
     { let name = ML.MlRef (Name.named (Some a)) in
       let visibility, opacity = modifiers in
-      {rest with con = MlBind (ML.define ~visibility ~name ~opacity ~scheme:sch ~tm, `User a, rest.con)} }
+      ML.{rest with con = ML.MlBind (ML.define ~visibility ~name ~opacity ~scheme:sch ~tm, `User a, rest.ML.con)} }
 
   | visibility = data_modifiers; decl = data_decl; rest = mltoplevel
     { let a, desc = decl in
       let name = ML.MlRef (Name.named (Some a)) in
-      {rest with con = MlBind (ML.MlDeclData {visibility; name; desc}, `User a, rest.con)} }
+      ML.{rest with con = ML.MlBind (ML.MlDeclData {visibility; name; desc}, `User a, rest.ML.con)} }
 
   | path = IMPORT; rest = mltoplevel
-    { {rest with con = ML.mlbind (ML.MlImport (`Private, path)) @@ fun _ -> rest.con} }
+    { ML.{rest with con = ML.mlbind (ML.MlImport (`Private, path)) @@ fun _ -> rest.ML.con} }
 
   | PUBLIC; path = IMPORT; rest = mltoplevel
-    { {rest with con = ML.mlbind (ML.MlImport (`Public, path)) @@ fun _ -> rest.con} }
+    { ML.{rest with con = ML.mlbind (ML.MlImport (`Public, path)) @@ fun _ -> rest.ML.con} }
 
   | QUIT; rest = mltoplevel
-    { {rest with con = ML.MlRet (ML.MlTuple [])} }
+    { ML.{rest with con = ML.MlRet (ML.MlTuple [])} }
 
   | x = located(EOF)
-    { {x with con = ML.MlRet (ML.MlTuple [])} }
+    { ML.{x with con = ML.MlRet (ML.MlTuple [])} }
 
   | error
     { raise @@ ParseError.E ($startpos, $endpos) }
